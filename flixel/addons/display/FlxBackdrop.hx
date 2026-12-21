@@ -87,10 +87,6 @@ class FlxBackdrop extends FlxSprite
 	var _cosRotation:Float = 0.0;
 	var _sinRotation:Float = 0.0;
 
-	#if !FLX_CNE_FORK
-	public var shaderEnabled:Bool = false;
-	#end
-
 	/**
 	 * Creates an instance of the FlxBackdrop class, used to create infinitely scrolling backgrounds.
 	 *
@@ -124,12 +120,8 @@ class FlxBackdrop extends FlxSprite
 			return;
 		}
 
-		#if FLX_CNE_FORK
 		if (isFrameNull)
 			checkEmptyFrame();
-		#else
-		checkEmptyFrame();
-		#end
 
 		if (alpha == 0 || _frame.type == FlxFrameType.EMPTY)
 			return;
@@ -468,14 +460,12 @@ class FlxBackdrop extends FlxSprite
 					_tileMatrix.ty = Math.floor(_tileMatrix.ty);
 				}
 
-				#if FLX_CNE_FORK
-				if (!camera.rotateSprite && camera.angle != 0)
+				if (camera.legacyCanvasMatrix && camera.angle != 0)
 				@:privateAccess {
 					_tileMatrix.translate(-camera.width / 2, -camera.height / 2);
 					_tileMatrix.rotateWithTrig(camera._cosAngle, camera._sinAngle);
 					_tileMatrix.translate(camera.width / 2, camera.height / 2);
 				}
-				#end
 
 				if (FlxG.renderBlit)
 				{
