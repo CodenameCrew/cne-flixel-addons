@@ -67,6 +67,11 @@ class FlxTrail extends #if (flixel < version("5.7.0")) FlxSpriteGroup #else FlxS
 	public var framesEnabled:Bool = true;
 
 	/**
+	 * Whether to check for frame offset changes or not.
+	 */
+	public var frameOffsetsEnabled:Bool = true;
+
+	/**
 	 * Counts the seconds passed.
 	 */
 	var _counter:Float = 0;
@@ -95,6 +100,7 @@ class FlxTrail extends #if (flixel < version("5.7.0")) FlxSpriteGroup #else FlxS
 	var _recentAngles:Array<Float> = [];
 	var _recentScales:Array<FlxPoint> = [];
 	var _recentFrames:Array<Int> = [];
+	var _recentOffsets:Array<FlxPoint> = [];
 	var _recentFlipX:Array<Bool> = [];
 	var _recentFlipY:Array<Bool> = [];
 	var _recentAnimations:Array<FlxAnimation> = [];
@@ -142,11 +148,13 @@ class FlxTrail extends #if (flixel < version("5.7.0")) FlxSpriteGroup #else FlxS
 	{
 		FlxDestroyUtil.putArray(_recentPositions);
 		FlxDestroyUtil.putArray(_recentScales);
+		FlxDestroyUtil.putArray(_recentOffsets);
 
 		_recentAngles = null;
 		_recentPositions = null;
 		_recentScales = null;
 		_recentFrames = null;
+		_recentOffsets = null;
 		_recentFlipX = null;
 		_recentFlipY = null;
 		_recentAnimations = null;
@@ -195,6 +203,10 @@ class FlxTrail extends #if (flixel < version("5.7.0")) FlxSpriteGroup #else FlxS
 		// Push the current position into the positons array and drop one.
 		recyclePoint(_recentPositions, target.x - target.offset.x, target.y - target.offset.y);
 
+		if (frameOffsetsEnabled) {
+			recyclePoint(_recentOffsets, target.frameOffset.x, target.frameOffset.y);
+		}
+
 		// Also do the same thing for the Sprites angle if rotationsEnabled
 		if (rotationsEnabled)
 		{
@@ -225,6 +237,10 @@ class FlxTrail extends #if (flixel < version("5.7.0")) FlxSpriteGroup #else FlxS
 			trailSprite.x = _recentPositions[i].x;
 			trailSprite.y = _recentPositions[i].y;
 
+			if (frameOffsetsEnabled) {
+				trailSprite.frameOffset.x = _recentOffsets[i].x;
+            	trailSprite.frameOffset.y = _recentOffsets[i].y;
+			}
 			// And the angle...
 			if (rotationsEnabled)
 			{
@@ -268,6 +284,7 @@ class FlxTrail extends #if (flixel < version("5.7.0")) FlxSpriteGroup #else FlxS
 	{
 		FlxDestroyUtil.putArray(_recentPositions);
 		FlxDestroyUtil.putArray(_recentScales);
+		FlxDestroyUtil.putArray(_recentOffsets);
 		_recentAngles.resize(0);
 		_recentFrames.resize(0);
 		_recentFlipX.resize(0);
